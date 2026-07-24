@@ -1,6 +1,12 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { sendReport } from '../api/_lib/send-email.js'
 import { createTestValuation } from './helpers.js'
+
+// Mock the Resend wrapper — this test covers the sendReport contract, not the
+// Resend SDK. Without it the real send path runs and would email for real.
+vi.mock('../api/_lib/resend.js', () => ({
+  sendEmail: vi.fn(async () => ({ resend_id: `resend_mock_${crypto.randomUUID()}` })),
+}))
 
 describe('sendReport', () => {
   test('returns a resend_id on success', async () => {
