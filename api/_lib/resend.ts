@@ -8,10 +8,19 @@ export type SendEmailParams = {
   attachments?: Array<{ filename: string; content: Buffer }>
 }
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+// Constructed on first send, not at import — the SDK throws when the key is
+// missing, which would otherwise take down every route, not just email ones.
+let _resend: Resend | null = null
+
+function getResend(): Resend {
+  if (!_resend) {
+    _resend = new Resend(process.env.RESEND_API_KEY)
+  }
+  return _resend
+}
 
 export async function sendEmail(params: SendEmailParams) {
-  const { data, error } = await resend.emails.send({
+  const { data, error } = await getResend().emails.send({
     from: 'Edge Four <reports@edgefourllc.com>',
     to: params.to,
     subject: params.subject,

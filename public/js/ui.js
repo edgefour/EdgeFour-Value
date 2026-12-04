@@ -444,6 +444,11 @@ function restartApp() {
     step: _sectionToStep[_activeSection] || 'results',
     metadata: { from_step: _sectionToStep[_activeSection] || 'results' },
   });
+  // Dismiss the confirmation modal first, so it can never be left over the page
+  closeRestartModal();
+  // Start a fresh valuation record instead of overwriting the previous one
+  _currentValuationId = null;
+  _pendingLeadEmail = '';
   // Reset city/state fields
   const stateInput = document.getElementById('state-input');
   if (stateInput) { stateInput.value = ''; stateInput.classList.remove('state-selected'); }
