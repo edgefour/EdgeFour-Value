@@ -393,7 +393,13 @@ const finRecAdj = [-0.5, -0.2, 0, 0.2, 0.4]
 
 function clampDelta(adjArray: number[], currentIdx: number, maxLevels = 2): number {
   const targetIdx = Math.min(currentIdx - 1 + maxLevels, 4)
-  return adjArray[targetIdx] - adjArray[currentIdx - 1]
+  const current = adjArray[currentIdx - 1] ?? 0
+  const target = adjArray[targetIdx] ?? 0
+  return target - current
+}
+
+function adjAt(adjArray: number[], slider: number): number {
+  return adjArray[slider - 1] ?? 0
 }
 
 type Factor = { name: string; level: string; description: string }
@@ -433,14 +439,15 @@ export function calculate(input: CalculateInput): CalculateResult {
 
   // ── Slider adjustments ──
   let multipleAdj = 0
-  const ownerDepAdj = ownerDepBySector[industry] || ownerDepBySector.other
+  const ownerDepAdj =
+    ownerDepBySector[industry] ?? ownerDepBySector.other ?? [-1.95, -0.98, 0, 0.45, 0.75]
 
-  multipleAdj += growthAdj[growth - 1]
-  multipleAdj += ownerDepAdj[ownerDep - 1]
-  multipleAdj += recurringAdj[recurring - 1]
-  multipleAdj += custConcAdj[custConc - 1]
-  multipleAdj += systemsAdj[systems - 1]
-  multipleAdj += finRecAdj[finRec - 1]
+  multipleAdj += adjAt(growthAdj, growth)
+  multipleAdj += adjAt(ownerDepAdj, ownerDep)
+  multipleAdj += adjAt(recurringAdj, recurring)
+  multipleAdj += adjAt(custConcAdj, custConc)
+  multipleAdj += adjAt(systemsAdj, systems)
+  multipleAdj += adjAt(finRecAdj, finRec)
 
   // ── Years bonus — flat absolute multiple bump ──
   let yearsBonus = 0
@@ -511,20 +518,20 @@ export function calculate(input: CalculateInput): CalculateResult {
 
     return {
       name: f.name,
-      current_level: sliderLevels[currentSliderVal - 1],
-      target_level: sliderLevels[targetSliderVal - 1],
+      current_level: sliderLevels[currentSliderVal - 1] ?? 'Moderate',
+      target_level: sliderLevels[targetSliderVal - 1] ?? 'Moderate',
       delta: Number(f.delta.toFixed(2)),
     }
   })
 
   // ── Score (purely slider-driven, no margin bonus) ──
   let score = 50
-  score += growthAdj[growth - 1] * 11
-  score += ownerDepAdj[ownerDep - 1] * 12
-  score += recurringAdj[recurring - 1] * 11
-  score += custConcAdj[custConc - 1] * 9
-  score += systemsAdj[systems - 1] * 9
-  score += finRecAdj[finRec - 1] * 7
+  score += adjAt(growthAdj, growth) * 11
+  score += adjAt(ownerDepAdj, ownerDep) * 12
+  score += adjAt(recurringAdj, recurring) * 11
+  score += adjAt(custConcAdj, custConc) * 9
+  score += adjAt(systemsAdj, systems) * 9
+  score += adjAt(finRecAdj, finRec) * 7
   if (years >= 10) score += 5
   score = Math.min(100, Math.max(10, Math.round(score)))
 

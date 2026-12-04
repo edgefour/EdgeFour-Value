@@ -554,10 +554,14 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const headers = new Headers()
   for (let i = 0; i < req.rawHeaders.length; i += 2) {
-    headers.append(req.rawHeaders[i], req.rawHeaders[i + 1])
+    const key = req.rawHeaders[i]
+    const value = req.rawHeaders[i + 1]
+    if (key !== undefined && value !== undefined) {
+      headers.append(key, value)
+    }
   }
 
-  let body: BodyInit | null = null
+  let body: RequestInit['body'] = null
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     // Vercel helpers put pre-read body on req; fall back to collecting chunks
     const raw = (req as any).rawBody ?? (req as any).body

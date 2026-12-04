@@ -8,7 +8,7 @@ import { app } from '../api/index.js'
  * Pass an already-stringified body as `rawBody` to keep the bytes byte-identical
  * for webhook signature verification (avoids re-serialization drift).
  */
-export function post(
+export async function post(
   path: string,
   body: unknown,
   headers: Record<string, string> = {},
