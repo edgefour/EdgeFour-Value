@@ -39,7 +39,9 @@ export async function insertValuation(data: Record<string, unknown>) {
     employees: data.employees != null ? Number(data.employees) : null,
   }).returning({ id: valuations.id })
 
-  return { valuation_id: result[0].id }
+  const row = result[0]
+  if (!row) throw new Error('Failed to insert valuation')
+  return { valuation_id: row.id }
 }
 
 export async function updateValuation(
@@ -194,7 +196,7 @@ export async function updateEmailRecord(
   if ('status' in data) setValues.status = data.status
 
   const result = await db.update(emailsSent).set(setValues).where(eq(emailsSent.resendId, resend_id))
-  console.log(`[updateEmailRecord] resend_id=${resend_id} fields=${Object.keys(setValues).join(',')} rowCount=${result.rowCount}`)
+  console.log(`[updateEmailRecord] resend_id=${resend_id} fields=${Object.keys(setValues).join(',')} rowCount=${result.count}`)
 }
 
 export async function insertBooking(data: Record<string, unknown>) {
@@ -229,8 +231,9 @@ export async function lookupValuationByEmail(
     .orderBy(desc(valuations.createdAt))
     .limit(1)
 
-  if (result.length === 0) return null
-  return { session_id: result[0].sessionId, valuation_id: result[0].id }
+  const row = result[0]
+  if (!row) return null
+  return { session_id: row.sessionId, valuation_id: row.id }
 }
 
 export async function logError(
